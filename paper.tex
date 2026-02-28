@@ -1,0 +1,521 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{float}
+
+\geometry{margin=1in}
+
+\title{Concentration Inequalities and Tail Behavior in Erd\H{o}s--R\'enyi Random Graphs}
+\author{Aryan Khan}
+\date{\today}
+
+% ---------- Theorem environments ----------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% ---------- Commands ----------
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\KL}{D}
+\newcommand{\eps}{\varepsilon}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+% ============================================================
+\begin{abstract}
+Concentration inequalities bound the probability that a random variable deviates from its typical value. In this paper we study Markov, Chebyshev, and Chernoff (Cram\'er) bounds, with emphasis on asymptotic tightness and exponential decay rates. We apply these inequalities to the degree distribution in Erd\H{o}s--R\'enyi random graphs $G(n,p)$ and compare theoretical upper bounds with empirical simulations. We also derive the Chernoff bound through a Legendre-transform minimization and show its connection to the Bernoulli Kullback--Leibler divergence, including a small-$\delta$ Taylor expansion. Numerical experiments illustrate when bounds are informative and when they become vacuous.
+\end{abstract}
+
+% ============================================================
+\section{Introduction and Motivation}
+Understanding how random quantities fluctuate around their means is central to probability, statistics, and high-dimensional data analysis. Exact tail probabilities are often difficult to compute, but concentration inequalities provide tractable upper bounds revealing qualitative behavior (polynomial versus exponential decay).
+
+A particularly clean and important setting is the Erd\H{o}s--R\'enyi random graph $G(n,p)$, where edge indicators are independent Bernoulli random variables. Degrees in $G(n,p)$ are binomial, and thus a natural testbed for comparing the strengths and weaknesses of different concentration tools.
+
+\paragraph{Goals.}
+\begin{enumerate}
+\item Present Markov, Chebyshev, and Chernoff bounds in a theorem--proof style.
+\item Derive Chernoff bounds via moment generating functions and optimization (Legendre transform).
+\item Connect Chernoff exponents to the Bernoulli KL divergence and give small-$\delta$ expansions.
+\item Apply bounds to degrees and maximum degree in $G(n,p)$ (including union bounds).
+\item Validate and interpret bounds via simulations and explain when bounds become vacuous.
+\end{enumerate}
+
+% ============================================================
+\section{Preliminaries}
+\subsection{Basic definitions}
+\begin{definition}[Moment generating function]
+For a random variable $X$, its moment generating function (mgf) is
+\[
+M_X(\lambda) := \E[e^{\lambda X}],
+\]
+whenever the expectation exists.
+\end{definition}
+
+\begin{definition}[Erd\H{o}s--R\'enyi random graph]
+The random graph $G(n,p)$ has vertex set $\{1,\dots,n\}$ and includes each undirected edge independently with probability $p\in(0,1)$.
+\end{definition}
+
+\subsection{Binomial and degree distribution}
+Fix a vertex $v$ in $G(n,p)$. Then the degree
+\[
+\deg(v) = \sum_{u\neq v} \mathbf{1}\{(u,v)\ \text{is an edge}\}
+\sim \mathrm{Bin}(n-1,p).
+\]
+Hence $\E[\deg(v)] = (n-1)p$ and $\Var(\deg(v)) = (n-1)p(1-p)$.
+
+% ============================================================
+\section{Classical Concentration Inequalities}
+\subsection{Markov's inequality}
+\begin{theorem}[Markov]
+If $X\ge 0$ and $a>0$, then
+\[
+\Prob(X\ge a) \le \frac{\E[X]}{a}.
+\]
+\end{theorem}
+\begin{proof}
+Let $\mathbf{1}\{X\ge a\}$ be the indicator of the event $X\ge a$. Since $X\ge a\mathbf{1}\{X\ge a\}$,
+\[
+\E[X] \ge \E[a\mathbf{1}\{X\ge a\}] = a\Prob(X\ge a),
+\]
+ rearranging yields the claim.
+\end{proof}
+
+\subsection{Chebyshev's inequality}
+\begin{theorem}[Chebyshev]
+If $X$ has finite variance and $t>0$, then
+\[
+\Prob\big(|X-\E[X]|\ge t\big) \le \frac{\Var(X)}{t^2}.
+\]
+\end{theorem}
+\begin{proof}
+Apply Markov to the nonnegative random variable $(X-\E[X])^2$:
+\[
+\Prob(|X-\E[X]|\ge t) = \Prob((X-\E[X])^2\ge t^2)
+\le \frac{\E[(X-\E[X])^2]}{t^2} = \frac{\Var(X)}{t^2}.
+\]
+\end{proof}
+
+\subsection{Chernoff bounds (mgf method)}
+\begin{theorem}[Chernoff (mgf) bound]
+For any random variable $X$ and any $\lambda>0$,
+\[
+\Prob(X\ge a) \le e^{-\lambda a}\E[e^{\lambda X}].
+\]
+\end{theorem}
+\begin{proof}
+Apply Markov to $e^{\lambda X}\ge 0$:
+\[
+\Prob(X\ge a) = \Prob(e^{\lambda X}\ge e^{\lambda a})
+\le \frac{\E[e^{\lambda X}]}{e^{\lambda a}}
+= e^{-\lambda a}\E[e^{\lambda X}].
+\]
+\end{proof}
+
+\begin{remark}
+Optimizing over $\lambda$ gives the best exponential bound available from mgf:
+\[
+\Prob(X\ge a) \le \inf_{\lambda>0} \exp\big(-\lambda a + \log \E[e^{\lambda X}]\big).
+\]
+The function $\lambda\mapsto \log \E[e^{\lambda X}]$ is convex, and the optimization is a Legendre-transform type minimization.
+\end{remark}
+
+% ============================================================
+\section{Chernoff Bounds for Binomial Variables and KL Divergence}
+Let $S_n := \sum_{i=1}^n X_i$ where $X_i\sim \mathrm{Bernoulli}(p)$ i.i.d. Then $S_n\sim \mathrm{Bin}(n,p)$ and $\E[S_n]=np$.
+
+\subsection{MGF of Bernoulli and Binomial}
+\begin{lemma}[Bernoulli mgf]
+If $X\sim \mathrm{Bernoulli}(p)$, then for any $\lambda\in\mathbb{R}$,
+\[
+\E[e^{\lambda X}] = (1-p) + pe^{\lambda}.
+\]
+\end{lemma}
+\begin{proof}
+Since $X\in\{0,1\}$,
+\[
+\E[e^{\lambda X}] = e^{\lambda\cdot 0}\Prob(X=0) + e^{\lambda\cdot 1}\Prob(X=1)
+= (1-p) + pe^{\lambda}.
+\]
+\end{proof}
+
+\begin{lemma}[Binomial mgf]
+For $S_n=\sum_{i=1}^n X_i$ with i.i.d. $\mathrm{Bernoulli}(p)$,
+\[
+\E[e^{\lambda S_n}] = \big((1-p)+pe^{\lambda}\big)^n.
+\]
+\end{lemma}
+\begin{proof}
+Independence implies $\E[e^{\lambda S_n}] = \prod_{i=1}^n \E[e^{\lambda X_i}] = \big((1-p)+pe^{\lambda}\big)^n$.
+\end{proof}
+
+\subsection{Legendre-transform optimization}
+Fix $q\in(p,1)$ and consider the upper tail $\Prob(S_n\ge nq)$. For any $\lambda>0$,
+\[
+\Prob(S_n\ge nq) \le \exp\Big(-\lambda nq + \log \E[e^{\lambda S_n}]\Big)
+= \exp\Big(-\lambda nq + n\log((1-p)+pe^{\lambda})\Big).
+\]
+Define the convex function
+\[
+\psi(\lambda) := \log((1-p)+pe^{\lambda}).
+\]
+Then
+\[
+\Prob(S_n\ge nq) \le \exp\Big(-n\big(\lambda q - \psi(\lambda)\big)\Big).
+\]
+Optimizing yields
+\[
+\Prob(S_n\ge nq) \le \exp\Big(-n \sup_{\lambda>0}\big(\lambda q - \psi(\lambda)\big)\Big).
+\]
+The quantity $\sup_{\lambda}(\lambda q-\psi(\lambda))$ is the Legendre transform of $\psi$.
+
+\subsection{Identification with Bernoulli KL divergence}
+\begin{theorem}[Chernoff exponent equals KL divergence]
+For $S_n\sim \mathrm{Bin}(n,p)$ and $q\in(p,1)$,
+\[
+\Prob(S_n\ge nq) \le \exp\big(-n\,\KL(q\|p)\big),
+\]
+where the Bernoulli KL divergence is
+\[
+\KL(q\|p) := q\log\frac{q}{p} + (1-q)\log\frac{1-q}{1-p}.
+\]
+\end{theorem}
+
+\begin{proof}
+We show $\sup_{\lambda\in\mathbb{R}}(\lambda q-\psi(\lambda)) = \KL(q\|p)$.
+
+Differentiate:
+\[
+\psi'(\lambda) = \frac{pe^{\lambda}}{(1-p)+pe^{\lambda}}.
+\]
+Set $\psi'(\lambda^\star)=q$ (first-order condition for maximizing $\lambda q-\psi(\lambda)$):
+\[
+q = \frac{pe^{\lambda^\star}}{(1-p)+pe^{\lambda^\star}}
+\quad\Longrightarrow\quad
+q(1-p)+qpe^{\lambda^\star} = pe^{\lambda^\star}.
+\]
+Rearrange:
+\[
+q(1-p) = pe^{\lambda^\star}(1-q)
+\quad\Longrightarrow\quad
+e^{\lambda^\star} = \frac{q(1-p)}{p(1-q)}.
+\]
+Now evaluate:
+\[
+\lambda^\star q - \psi(\lambda^\star)
+= q\log\frac{q(1-p)}{p(1-q)} - \log\Big((1-p)+p\frac{q(1-p)}{p(1-q)}\Big).
+\]
+Simplify the second term:
+\[
+(1-p)+p\frac{q(1-p)}{p(1-q)} = (1-p) + \frac{q(1-p)}{1-q}
+= (1-p)\Big(1+\frac{q}{1-q}\Big) = \frac{1-p}{1-q}.
+\]
+So
+\[
+\lambda^\star q - \psi(\lambda^\star)
+= q\log\frac{q(1-p)}{p(1-q)} - \log\frac{1-p}{1-q}.
+\]
+Expand logs:
+\[
+= q\Big(\log q + \log(1-p) - \log p - \log(1-q)\Big)
+ - \Big(\log(1-p)-\log(1-q)\Big).
+\]
+Group terms:
+\[
+= q\log\frac{q}{p} + q\log\frac{1-p}{1-q} - \log\frac{1-p}{1-q}
+= q\log\frac{q}{p} - (1-q)\log\frac{1-p}{1-q}.
+\]
+Finally,
+\[
+-(1-q)\log\frac{1-p}{1-q} = (1-q)\log\frac{1-q}{1-p},
+\]
+so the expression equals
+\[
+q\log\frac{q}{p} + (1-q)\log\frac{1-q}{1-p} = \KL(q\|p).
+\]
+Thus $\sup_{\lambda}(\lambda q-\psi(\lambda))=\KL(q\|p)$, and substituting into the Chernoff bound gives the result.
+\end{proof}
+
+\subsection{Small-\texorpdfstring{$\delta$}{delta} expansion of the exponent}
+Let $q = p(1+\delta)$ with $\delta$ small and $p(1+\delta)\in(0,1)$. A standard Taylor expansion yields that, for small $\delta$,
+\[
+\KL(p(1+\delta)\|p) = \frac{p\delta^2}{2(1-p)} + O(\delta^3).
+\]
+We now sketch the expansion explicitly.
+
+\begin{proposition}[Quadratic approximation of Bernoulli KL]
+Let $q=p+\Delta$ with $|\Delta|$ be small. Then
+\[
+\KL(q\|p) = \frac{\Delta^2}{2p(1-p)} + O(\Delta^3).
+\]
+Equivalently, with $q=p(1+\delta)$, $\Delta=p\delta$,
+\[
+\KL(p(1+\delta)\|p) = \frac{p\delta^2}{2(1-p)} + O(\delta^3).
+\]
+\end{proposition}
+
+\begin{proof}
+Define $f(q):=\KL(q\|p)$ with $p$ fixed. Compute derivatives:
+\[
+f'(q)=\log\frac{q}{p}-\log\frac{1-q}{1-p},
+\quad
+f''(q)=\frac{1}{q}+\frac{1}{1-q}=\frac{1}{q(1-q)}.
+\]
+At $q=p$, we have $f(p)=0$ and $f'(p)=0$. Taylor expands around $p$:
+\[
+f(p+\Delta)= f(p)+f'(p)\Delta + \frac{f''(p)}{2}\Delta^2 + O(\Delta^3)
+= \frac{1}{2p(1-p)}\Delta^2 + O(\Delta^3).
+\]
+Substitute $\Delta=p\delta$ to obtain the stated form.
+\end{proof}
+
+\begin{remark}
+This explains why Chernoff bounds behave like $\exp(-c n \delta^2)$ for moderate deviations, matching the Gaussian intuition in the CLT regime, while still capturing true exponential tails.
+\end{remark}
+
+\subsection{Lower Tail and Two-Sided Bounds}
+The Chernoff method also gives a lower-tail bound. For $S_n \sim \mathrm{Bin}(n,p)$ and $q < p$,
+\[
+\Prob(S_n \le nq)
+\le \exp\big(-n \KL(q\|p)\big).
+\]
+The proof is identical, except one chooses $\lambda < 0$ in the mgf method.
+
+Combining upper and lower tails, for any $q \in (0,1)$,
+\[
+\Prob\!\left(\frac{S_n}{n} \ge q\right)
+\le \exp(-n \KL(q\|p)),
+\qquad
+\Prob\!\left(\frac{S_n}{n} \le q\right)
+\le \exp(-n \KL(q\|p)).
+\]
+In particular, for $\delta \in (0,1)$,
+\[
+\Prob\big(|S_n - np| \ge \delta np \big)
+\le 2 \exp\!\left(-c n \delta^2\right),
+\]
+for some constant $c>0$ depending only on $p$.
+
+\subsection*{Large Deviation Perspective}
+The Chernoff bound is not merely an inequality but an instance of a large deviation principle.
+The exponent $\KL(q\|p)$ acts as a rate function governing the exponential decay of rare events.
+Thus, the probability of observing an atypical empirical mean behaves asymptotically like
+\[
+\Prob\!\left(\frac{S_n}{n} \approx q\right)
+\approx \exp(-n \KL(q\|p)).
+\]
+This identifies the KL divergence as a natural measure of deviation between empirical and true parameters, explaining its fundamental role in information theory and statistics.
+
+% ============================================================
+\section{Applications to Erd\H{o}s--R\'enyi Graphs}
+Let $G\sim G(n,p)$. For each vertex $v$, $\deg(v)\sim \mathrm{Bin}(n-1,p)$.
+
+\subsection{Single-vertex degree concentration}
+Fix $v$. For $\eps>0$:
+\[
+\Prob\big(|\deg(v)-(n-1)p|\ge \eps (n-1)\big)
+\le \frac{(n-1)p(1-p)}{\eps^2 (n-1)^2}
+= \frac{p(1-p)}{\eps^2 (n-1)}
+= O\Big(\frac{1}{n}\Big),
+\]
+by Chebyshev.
+
+On the other hand, Chernoff yields exponential tails. For $\delta>0$,
+\[
+\Prob\big(\deg(v)\ge (1+\delta)(n-1)p\big)
+\le \exp\Big(-(n-1)\KL((1+\delta)p\|p)\Big).
+\]
+Using the quadratic approximation (small $\delta$),
+\[
+\Prob\big(\deg(v)\ge (1+\delta)(n-1)p\big)
+\lesssim \exp\Big(-c\,n\delta^2\Big)
+\quad \text{for } \delta \text{ small}.
+\]
+
+\subsection{Maximum degree via union bound}
+Let $\Delta(G):=\max_{v}\deg(v)$. For any threshold $t$,
+\[
+\Prob(\Delta(G)\ge t)
+= \Prob(\exists v:\deg(v)\ge t)
+\le \sum_{v=1}^n \Prob(\deg(v)\ge t)
+= n\,\Prob(\deg(1)\ge t),
+\]
+where symmetry gives $\Prob(\deg(v)\ge t)$ independent of $v$.
+
+\begin{proposition}[Exponential control of max degree (simple form)]
+Fix $\delta>0$. Then
+\[
+\Prob\big(\Delta(G)\ge (1+\delta)(n-1)p\big)
+\le n \exp\Big(-(n-1)\KL((1+\delta)p\|p)\Big).
+\]
+In particular, for fixed $\delta$ this is at most $n e^{-c n} = e^{-\Theta(n)}$.
+\end{proposition}
+
+\begin{proof}
+Apply the union bound and Chernoff bound for each vertex degree:
+\[
+\Prob(\Delta(G)\ge (1+\delta)(n-1)p)
+\le n\,\Prob(\deg(1)\ge (1+\delta)(n-1)p)
+\le n\exp\Big(-(n-1)\KL((1+\delta)p\|p)\Big).
+\]
+\end{proof}
+
+\begin{remark}
+This illustrates a common pattern: a per-vertex tail probability that is exponentially small in $n$ remains exponentially small after multiplying by $n$ (polynomial factor), i.e.\ $n e^{-c n}$ is still exponentially decaying.
+\end{remark}
+
+% ============================================================
+\section{Asymptotics: Polynomial vs Exponential Regimes}
+This section clarifies the qualitative gap between Chebyshev-type polynomial decay and Chernoff-type exponential decay.
+
+\subsection{Chebyshev gives polynomial decay}
+Let $X\sim \mathrm{Bin}(N,p)$ and set $t=\eps N$ for fixed $\eps>0$. Since $\Var(X)=Np(1-p)$,
+\[
+\Prob(|X-Np|\ge \eps N) \le \frac{Np(1-p)}{\eps^2 N^2} = \frac{p(1-p)}{\eps^2}\cdot \frac{1}{N} = O\Big(\frac{1}{N}\Big).
+\]
+Thus Chebyshev scales like $1/N$ for linear deviations.
+
+\subsection{Chernoff gives exponential decay}
+For the same linear deviation level, Chernoff yields (for upper tail; similarly for lower tail):
+\[
+\Prob(X\ge (1+\delta)Np)\le \exp\big(-N\KL((1+\delta)p\|p)\big).
+\]
+For fixed $\delta$, $\KL((1+\delta)p\|p)>0$ is a constant, so the tail is $\exp(-cN)$.
+
+\subsection{When bounds become vacuous}
+A bound is \emph{vacuous} if it exceeds $1$ (or is too loose to distinguish regimes).
+Chebyshev often becomes vacuous for moderate $N$ unless the deviation $t$ is large relative to $\sqrt{N}$. Chernoff remains informative for linear deviations and typically captures the correct exponential shape, although it can still be loose by constant factors in the exponent depending on the regime.
+
+% ============================================================
+\section{Simulations and Numerical Experiments}
+We compare:
+\begin{itemize}
+\item empirical tail probabilities for $\deg(v)\sim \mathrm{Bin}(n-1,p)$,
+\item Chebyshev upper bounds,
+\item Chernoff/KL upper bounds.
+\end{itemize}
+
+\subsection{Experimental setup}
+Fix parameters (example): $p=0.1$ and choose a deviation level $\delta>0$ or a threshold $k$. For each $n$:
+\begin{enumerate}
+\item Sample $T$ independent graphs $G^{(1)},\dots,G^{(T)}\sim G(n,p)$.
+\item For a fixed vertex (say $v=1$), record $\deg_{G^{(t)}}(1)$.
+\item Estimate $\hat{\pi} := \frac{1}{T}\sum_{t=1}^T \mathbf{1}\{\deg_{G^{(t)}}(1)\ge k\}$.
+\end{enumerate}
+
+\subsection{Confidence intervals and standard errors}
+Since the indicator outcomes are i.i.d.\ Bernoulli with mean $\pi$, the estimator $\hat{\pi}$ has
+\[
+\mathrm{SE}(\hat{\pi}) = \sqrt{\frac{\hat{\pi}(1-\hat{\pi})}{T}}.
+\]
+An approximate $95\%$ confidence interval is
+\[
+\hat{\pi}\ \pm\ 1.96\,\mathrm{SE}(\hat{\pi}).
+\]
+We report these intervals where appropriate to quantify sampling uncertainty.
+
+\subsection{Pseudocode}
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.92\textwidth}
+\hrule
+\vspace{0.4em}
+\textbf{Algorithm 1: Estimating degree upper-tail probability in $G(n,p)$}\\
+\vspace{0.3em}
+\textbf{Input:} $n,p,T,k$\\
+\textbf{Output:} $\hat{\pi}\approx \Prob(\deg(1)\ge k)$ and SE\\
+\vspace{0.3em}
+\begin{enumerate}
+\item Set $\texttt{count}=0$.
+\item For $t=1$ to $T$:
+  \begin{enumerate}
+  \item Sample edges $(1,u)$ for all $u\in\{2,\dots,n\}$ independently as Bernoulli($p$).
+  \item Let $d=\sum_{u=2}^n \mathbf{1}\{(1,u)\ \text{present}\}$.
+  \item If $d\ge k$, increment $\texttt{count}$.
+  \end{enumerate}
+\item Set $\hat{\pi}=\texttt{count}/T$.
+\item Set $\mathrm{SE}=\sqrt{\hat{\pi}(1-\hat{\pi})/T}$.
+\end{enumerate}
+\vspace{0.2em}
+\hrule
+\end{minipage}
+\caption{Pseudocode for estimating $\Prob(\deg(1)\ge k)$ without constructing the full adjacency matrix.}
+\label{fig:pseudocode}
+\end{figure}
+
+\subsection{Semilog tail plots: why they matter (optional)}
+A semilog plot (log scale on the $y$-axis) is natural for tail probabilities because:
+\begin{itemize}
+\item If $\Prob(\text{tail}) \approx e^{-c n}$, then $\log \Prob(\text{tail}) \approx -cn$ is approximately linear in $n$.
+\item Exponential-vs-polynomial gaps become visually obvious: polynomial decay curves bend while exponential decay appears close to a straight line.
+\end{itemize}
+If figures are omitted, this discussion still motivates the interpretation of decay rates.
+
+\subsection{Interpretation of results}
+Empirically, the Chernoff/KL bound should track the correct \emph{shape} of exponential tail decay (even if it is not tight in constants). By contrast, the Chebyshev bound typically decays only like $1/n$ for linear deviations and is often much larger than the empirical probability, reflecting looseness.
+
+A key practical observation is \emph{where bounds become vacuous}. Chebyshev can exceed $1$ when $n$ is small or when the threshold is not far enough into the tail. In that regime it does not distinguish rare events. Chernoff bounds remain meaningful for moderate-to-large deviations but can still be loose in constant factors; nonetheless, they correctly capture the exponential decay and thus provide substantially sharper guidance in high-dimensional or large-$n$ settings.
+
+% ============================================================
+\section{Discussion and Extensions}
+\subsection{Summary}
+We derived and compared three concentration tools. Markov is general but often weak; Chebyshev uses variance but yields only polynomial decay for linear deviations. Chernoff bounds, derived via the mgf method and a Legendre-transform optimization, yield exponential tails and naturally connect to KL divergence, providing sharper asymptotic understanding.
+
+\subsection{Extensions}
+Natural next steps include:
+\begin{itemize}
+\item Hoeffding and Bernstein inequalities (bounded vs sub-exponential settings).
+\item Tighter maximum-degree bounds via refined tail estimates and threshold choices (e.g.\ setting $t$ depending on $\log n$).
+\item Concentration for subgraph counts (triangles, cycles) using martingale methods.
+\end{itemize}
+
+% ============================================================
+\section*{References}
+\addcontentsline{toc}{section}{References}
+
+\begin{thebibliography}{9}
+
+\bibitem{AS}
+N. Alon and J. H. Spencer,
+\emph{The Probabilistic Method},
+Wiley, 4th ed., 2016.
+
+\bibitem{JLR}
+S. Janson, T. \L uczak, and A. Ruci\'nski,
+\emph{Random Graphs},
+Wiley, 2000.
+
+\bibitem{Boucheron}
+S. Boucheron, G. Lugosi, and P. Massart,
+\emph{Concentration Inequalities: A Nonasymptotic Theory of Independence},
+Oxford University Press, 2013.
+
+\bibitem{CoverThomas}
+T. Cover and J. Thomas,
+\emph{Elements of Information Theory},
+Wiley, 2nd ed., 2006.
+
+\end{thebibliography}
+
+\end{document}
