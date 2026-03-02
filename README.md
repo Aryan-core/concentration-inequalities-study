@@ -1,21 +1,21 @@
-# Concentration Inequalities and Tail Behavior in Erdős–Rényi Random Graphs
+Concentration Inequalities and Tail Behavior in Erdős–Rényi Random Graphs
 
-Author: Aryan Khan  
-Undergraduate Study Project – Probability Theory  
+**Author:** Aryan Khan  
+Undergraduate Probability Theory Study Project
 
 ---
 
 ## Overview
 
-This project studies concentration inequalities and their asymptotic behavior, with applications to degree distributions in Erdős–Rényi random graphs \( G(n,p) \).
+This project studies classical concentration inequalities and their asymptotic behavior, with applications to degree distributions in Erdős–Rényi random graphs $begin:math:text$ G(n,p) $end:math:text$.
 
-The goal is to compare:
+We compare:
 
 - Markov inequality  
 - Chebyshev inequality  
 - Chernoff (Cramér) bounds  
 
-and understand their **polynomial vs exponential decay regimes**.
+with emphasis on **polynomial vs exponential decay regimes**.
 
 The project combines:
 
@@ -27,75 +27,124 @@ The project combines:
 
 ---
 
-## Main Mathematical Contributions
+## Project Structure
 
-### 1. Classical Inequalities (Formal Derivations)
-- Markov inequality (proof from first principles)
-- Chebyshev inequality via second-moment method
-- Chernoff bound via mgf technique
+```
+concentration-inequalities-study/
+│
+├── report.pdf        # Full mathematical write-up
+├── report.tex        # LaTeX source code
+├── simulation.py     # Numerical validation
+└── README.md
+```
 
 ---
 
-### 2. Legendre Transform & KL Divergence
+## 1. Classical Concentration Inequalities
 
-The Chernoff exponent is derived by solving:
+### Markov Inequality
 
-\[
-\sup_{\lambda} \left( \lambda q - \log \mathbb{E}[e^{\lambda X}] \right)
-\]
+```
+P(X ≥ a) ≤ E[X] / a
+```
 
-This optimization yields the Bernoulli KL divergence:
+Derived from first principles using indicator functions.
 
-\[
-D(q\|p)
-= q\log\frac{q}{p}
-+ (1-q)\log\frac{1-q}{1-p}
-\]
+---
 
-We also compute the small-deviation expansion:
+### Chebyshev Inequality
 
-\[
-D(p(1+\delta)\|p)
-= \frac{p\delta^2}{2(1-p)} + O(\delta^3)
-\]
+```
+P(|X - E[X]| ≥ t) ≤ Var(X) / t^2
+```
+
+Obtained via the second-moment method.
+
+This yields **polynomial decay** for linear deviations.
+
+---
+
+### Chernoff Bound (MGF Method)
+
+```
+P(S_n ≥ nq) ≤ exp(-n I(q))
+```
+
+where the rate function arises from an exponential tilting argument.
+
+This yields **exponential decay**.
+
+---
+
+## 2. Legendre Transform and KL Divergence
+
+The Chernoff exponent is obtained by solving the optimization problem:
+
+```
+sup_λ { λ q − log E[e^{λX}] }
+```
+
+This Legendre transform yields the Bernoulli KL divergence:
+
+```
+D(q || p) = q log(q/p) + (1 − q) log((1 − q)/(1 − p))
+```
+
+---
+
+### Small-Deviation Expansion
+
+For q = p(1 + δ) and small δ:
+
+```
+D(p(1+δ) || p) = (p δ^2) / (2(1 − p)) + O(δ^3)
+```
 
 This explains why Chernoff behaves like:
 
-\[
-\exp(-c n \delta^2)
-\]
+```
+exp(−c n δ^2)
+```
 
-for moderate deviations.
-
----
-
-### 3. Random Graph Applications
-
-For \( G(n,p) \):
-
-- Degree distribution: \( \deg(v) \sim \text{Bin}(n-1,p) \)
-- Exponential control of maximum degree via union bound
-- Comparison of polynomial vs exponential decay
-
-We show:
-
-\[
-\mathbb{P}(\Delta(G) \ge (1+\delta)np)
-\le n \exp(-c n)
-\]
+in the moderate deviation regime.
 
 ---
 
-### 4. Large Deviation Perspective
+## 3. Applications to Random Graphs
 
-The Chernoff bound is interpreted as a large deviation principle:
+For an Erdős–Rényi graph $begin:math:text$ G(n,p) $end:math:text$:
 
-\[
-\mathbb{P}\left(\frac{S_n}{n} \approx q\right)
-\approx \exp(-n D(q\|p))
-\]
+- Degree distribution:
 
-This identifies KL divergence as the natural rate function.
+```
+deg(v) ~ Bin(n−1, p)
+```
+
+- Maximum degree via union bound:
+
+```
+P(Δ(G) ≥ (1+δ)np) ≤ n exp(−c n)
+```
+
+This shows that polynomial prefactors do not destroy exponential decay.
+
+We explicitly compare:
+
+- Chebyshev (polynomial decay)
+- Chernoff (exponential decay)
+- Empirical simulation
+
+---
+
+## 4. Large Deviation Interpretation
+
+Chernoff bounds are interpreted through large deviation theory:
+
+```
+P(S_n / n ≈ q) ≈ exp(−n D(q || p))
+```
+
+This identifies KL divergence as the natural **rate function** governing rare events.
 
 ---
 
@@ -103,13 +152,35 @@ This identifies KL divergence as the natural rate function.
 
 The file `simulation.py` performs:
 
-- Empirical estimation of binomial tail probabilities
-- Comparison with Chebyshev and Chernoff bounds
-- Standard error computation
-- Optional semilog visualization
+- Empirical estimation of binomial tail probabilities  
+- Comparison with Chebyshev and Chernoff bounds  
+- Standard error computation  
+- Optional semilog visualization  
 
-To run:
+Install dependencies:
 
-```bash
+```
 pip install numpy matplotlib scipy
+```
+
+Run:
+
+```
 python simulation.py
+```
+
+---
+
+## References
+
+- Alon & Spencer — *The Probabilistic Method*  
+- Boucheron, Lugosi, Massart — *Concentration Inequalities*  
+- Janson, Łuczak, Ruciński — *Random Graphs*  
+- Cover & Thomas — *Elements of Information Theory*
+
+---
+
+## Author
+
+Aryan Khan  
+Drexel University
